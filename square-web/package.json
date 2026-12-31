@@ -1,0 +1,10 @@
+{
+  "name": "square-post-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "gen-covers": "node scripts/gen-covers.mjs"
+  }
+}
