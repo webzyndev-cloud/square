@@ -14,7 +14,7 @@ Options:
   --title <title>  Article title. When present, publish as contentType=2 (optional)
 
 Authentication:
-  Set BINANCE_SQUARE_OPENAPI_KEY or save a key with scripts/save-key.mjs.`);
+  Set SQUARE_API or save a key with scripts/save-key.mjs.`);
   process.exit(0);
 }
 
