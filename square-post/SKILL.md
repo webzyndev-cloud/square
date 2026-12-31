@@ -44,13 +44,10 @@ Do not hand-code API requests for normal posting. The scripts own upload, pollin
 Posting requires a Binance Square OpenAPI key.
 
 Before posting:
-- Prefer `BINANCE_SQUARE_OPENAPI_KEY` from the user's environment if present.
-- If it is not present, the scripts automatically check `~/.config/binance-square/openapi-key`.
-- If no valid key is found, ask the user to provide an API key first.
-- If the user wants to reuse the key in future requests, save it with `BINANCE_SQUARE_OPENAPI_KEY=<apiKey> node scripts/save-key.mjs`; otherwise use it only for the current command environment.
-- Tell the user they can create an API key at: https://www.binance.com/square/creator-center/home
+- Prefer `SQUARE_API` from vercel env.
 
-Pass the key only via `BINANCE_SQUARE_OPENAPI_KEY` (env or saved file). Never write it into command arguments or print the full key — CLI args appear in `ps` output and shell history. When mentioning a key, show only the first 5 and last 4 characters, such as `abc12...xyz9`.
+
+Pass the key only via `SQUARE_API` (env or saved file). Never write it into command arguments or print the full key — CLI args appear in `ps` output and shell history. When mentioning a key, show only the first 5 and last 4 characters, such as `abc12...xyz9`.
 
 ## Scripts
 
@@ -134,7 +131,7 @@ If the user does not provide a duration, use `ffprobe` to determine it before ru
 
 4. Preserve user content exactly. Do not rewrite, translate, add hashtags/cashtags, or change punctuation. `$coin` and `#topic` text passes through verbatim — the backend parses them.
 
-5. Run the script with `BINANCE_SQUARE_OPENAPI_KEY` injected into the command environment for one-time use (never as a CLI arg).
+5. Run the script with `SQUARE_API` injected into the command environment for one-time use (never as a CLI arg).
 
 6. Report the result:
    - On success, return the `ID` and `Link` printed by the script.
