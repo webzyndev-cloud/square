@@ -20,8 +20,7 @@ local Node.js scripts in `scripts/`.
 
 ### External Services
 
-- Binance Square OpenAPI access through `BINANCE_SQUARE_OPENAPI_KEY` or the
-  local saved key file.
+- Binance Square OpenAPI access through `SQUARE_API` are saved in vercel env
 - Network access to the Square OpenAPI endpoints and to presigned upload URLs
   returned by the API.
 
@@ -32,20 +31,17 @@ Node.js built-in modules.
 
 Scripts read the OpenAPI key in this order:
 
-1. `BINANCE_SQUARE_OPENAPI_KEY`
-2. The saved key file at `~/.config/binance-square/openapi-key`
+1. `SQUARE_API`
+
 
 Do not pass API keys as CLI arguments. `--key` is rejected because command-line
 arguments can appear in process listings and shell history.
 
 To save a key for future runs, explicitly run:
 
-```bash
-BINANCE_SQUARE_OPENAPI_KEY=<apiKey> node scripts/save-key.mjs
-```
 
-The saved key file is written with `0600` permissions. To remove it, delete
-`~/.config/binance-square/openapi-key`.
+
+
 
 ## Directory Structure
 
