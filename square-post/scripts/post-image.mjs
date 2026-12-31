@@ -18,7 +18,7 @@ Options:
   --cover <path>   Cover image path for article posts with --title
 
 Authentication:
-  Set BINANCE_SQUARE_OPENAPI_KEY or save a key with scripts/save-key.mjs.`);
+  Set SQUARE_API or save a key with scripts/save-key.mjs.`);
   process.exit(0);
 }
 

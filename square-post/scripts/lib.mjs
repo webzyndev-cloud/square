@@ -61,17 +61,17 @@ export function saveApiKey(apiKey) {
 
 export function resolveApiKey(args = []) {
   if (args.includes("--key")) {
-    throw new Error("Do not pass API keys with --key. Set BINANCE_SQUARE_OPENAPI_KEY or save the key locally first.");
+    throw new Error("Do not pass API keys with --key. Set SQUARE_API or save the key locally first.");
   }
 
-  const envKey = process.env.BINANCE_SQUARE_OPENAPI_KEY;
+  const envKey = process.env.SQUARE_API;
   if (envKey?.trim()) return envKey.trim();
 
   const savedKey = readSavedApiKey();
   if (savedKey) return savedKey;
 
   throw new Error(
-    `Missing Square OpenAPI key. Set BINANCE_SQUARE_OPENAPI_KEY or save it to ${getConfigFilePath()} first.`,
+    `Missing Square OpenAPI key. Set SQUARE_API or save it to ${getConfigFilePath()} first.`,
   );
 }
 

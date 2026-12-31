@@ -20,7 +20,7 @@ local Node.js scripts in `scripts/`.
 
 ### External Services
 
-- Binance Square OpenAPI access through `SQUARE_API` are saved in vercel env
+- Binance Square OpenAPI access through `SQUARE_API` saved in Vercel env
 - Network access to the Square OpenAPI endpoints and to presigned upload URLs
   returned by the API.
 
@@ -31,17 +31,17 @@ Node.js built-in modules.
 
 Scripts read the OpenAPI key in this order:
 
-1. `SQUARE_API`
-
+1. `SQUARE_API` environment variable (e.g. from Vercel env)
+2. Locally saved key at `~/.config/binance-square/openapi-key`
 
 Do not pass API keys as CLI arguments. `--key` is rejected because command-line
 arguments can appear in process listings and shell history.
 
 To save a key for future runs, explicitly run:
 
-
-
-
+```bash
+SQUARE_API=<apiKey> node scripts/save-key.mjs
+```
 
 ## Directory Structure
 

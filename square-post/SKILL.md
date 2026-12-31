@@ -44,8 +44,7 @@ Do not hand-code API requests for normal posting. The scripts own upload, pollin
 Posting requires a Binance Square OpenAPI key.
 
 Before posting:
-- Prefer `SQUARE_API` from vercel env.
-
+- Prefer `SQUARE_API` from Vercel env; fall back to the locally saved key at `~/.config/binance-square/openapi-key`.
 
 Pass the key only via `SQUARE_API` (env or saved file). Never write it into command arguments or print the full key — CLI args appear in `ps` output and shell history. When mentioning a key, show only the first 5 and last 4 characters, such as `abc12...xyz9`.
 
