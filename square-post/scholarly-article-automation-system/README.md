@@ -11,7 +11,7 @@ education only.
 
 ## What is in the box
 
-| Piece | Where |
+| Piece | Where |e
 | --- | --- |
 | The 100 articles (bundled manuscript, batches of 10) | `src/content/batch-01.ts` … `batch-10.ts` |
 | Source pool — only pages that were actually opened and checked | `src/content/sources.ts` |
