@@ -72,11 +72,17 @@ the minimum permissions needed.
 npm install
 cp .env.example .env          # then fill in the values
 
-npx drizzle-kit push          # create the tables
-npx tsx scripts/seed.ts       # import the 100 articles + render their covers (≈40 s)
-npx tsx scripts/audit.ts      # optional: verify word counts, hashtags, sources, categories
-
 npm run dev                   # http://localhost:3000
+```
+
+On the first server start (`src/instrumentation.ts` → `src/lib/bootstrap.ts`), the app creates its
+tables if missing and imports the 100 bundled articles in one batch. Covers are rendered on demand
+by `/api/covers/[articleId]` and by the posting pipeline. The optional manual commands remain:
+
+```bash
+npx drizzle-kit push          # create/alter tables from src/db/schema.ts
+npx tsx scripts/seed.ts       # import articles + pre-render all covers (≈40 s)
+npx tsx scripts/audit.ts      # verify word counts, hashtags, sources, categories
 ```
 
 `npx tsx scripts/seed.ts --update` re-imports edits to the bundled manuscript without touching any
@@ -84,11 +90,13 @@ article that has already been posted.
 
 ### Deploying to Vercel
 
-1. Push the repository and import it in Vercel.
-2. Add the environment variables above (Production and Preview).
-3. Run `npx drizzle-kit push` against the production `DATABASE_URL`, then
-   `npx tsx scripts/seed.ts` once with that same URL.
-4. `vercel.json` already contains the five cron entries. Deploy.
+1. Push the repository and import it in Vercel (Root Directory:
+   `square-post/scholarly-article-automation-system`).
+2. Add the environment variables above (Production and Preview), or connect the Neon Marketplace
+   integration to inject `DATABASE_URL`.
+3. Deploy. `vercel.json` already contains the five cron entries, and the first server start creates
+   the tables and imports the bundled manuscript automatically — no local `drizzle-kit push` or
+   `seed.ts` step is needed. `/api/health` reports `ok: true` with article/cover counts once ready.
 
 **Vercel plan limits (checked against the Vercel docs, see `sources.ts → vercelCron`):** all plans
 allow 100 cron jobs per project. **Hobby accounts may only run cron jobs once per day** and the
