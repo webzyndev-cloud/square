@@ -637,3 +637,70 @@ export function buildCoverSvg(spec: CoverSpec): string {
   ${art}
 </svg>`;
 }
+
+/**
+ * Typographic layer for covers whose artwork comes from a generated image in
+ * src/assets/covers/<slug>.png. The left scrim keeps the title legible while
+ * the generated illustration shows on the right.
+ */
+export function buildCoverOverlaySvg(spec: CoverSpec): string {
+  const meta = categoryMeta(spec.category);
+  const accent = meta.accent;
+  const isFactual = spec.kind === "factual";
+  const eyebrow = `SQUARE ILMIAH  ·  ${meta.label.toUpperCase()}  ·  ${isFactual ? "FACTUAL" : "REFLECTIVE"}`;
+
+  const TITLE_WIDTH = 748;
+  const TOP_LIMIT = 182;
+  const BOTTOM_LIMIT = 428;
+  const layout = (() => {
+    for (const size of [62, 56, 50, 46, 42, 38, 34, 30]) {
+      const lines = wrapText(spec.title, TITLE_WIDTH, size, "serif", 4, true);
+      if (lines.length > 4) continue;
+      if (!lines.every((l) => measureText(l, size, "serif", true) <= TITLE_WIDTH)) continue;
+      const lineHeight = size * 1.16;
+      const blockHeight = (lines.length - 1) * lineHeight;
+      const start = Math.max(TOP_LIMIT + size, 292 - blockHeight / 2);
+      if (start + blockHeight > BOTTOM_LIMIT) continue;
+      return { size, lines, start };
+    }
+    const size = 30;
+    return { size, lines: wrapText(spec.title, TITLE_WIDTH, size, "serif", 4, true), start: TOP_LIMIT + size };
+  })();
+
+  const titleSvg = layout.lines
+    .map(
+      (line, i) =>
+        `<text x="86" y="${(layout.start + i * layout.size * 1.16).toFixed(1)}" font-family="${SERIF}" font-size="${layout.size}" font-weight="bold" fill="${CREAM}">${escapeXml(line)}</text>`,
+    )
+    .join("");
+
+  const hashtags = spec.hashtags.slice(0, 3).join("  ");
+  const provenance =
+    "Cover: AI-generated illustration, not a photograph or evidence. Figures and sources are cited in the article.";
+  const footerLeft = hashtags
+    ? `<text x="86" y="512" font-family="${MONO}" font-size="16" fill="${accent}" opacity="0.95">${escapeXml(truncate(hashtags, 620, 16, "mono"))}</text>`
+    : "";
+  const footerLeft2 = `<text x="86" y="542" font-family="${SANS}" font-size="13.5" fill="${MUTED}">${escapeXml(`${provenance} · ${spec.wordCount} words`)}</text>`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${COVER_WIDTH}" height="${COVER_HEIGHT}" viewBox="0 0 ${COVER_WIDTH} ${COVER_HEIGHT}">
+  <defs>
+    <linearGradient id="scrim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0B1422" stop-opacity="0.94"/>
+      <stop offset="0.52" stop-color="#0B1422" stop-opacity="0.82"/>
+      <stop offset="0.68" stop-color="#0B1422" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#0B1422" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${accent}"/>
+      <stop offset="1" stop-color="${accent}" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="${COVER_WIDTH}" height="${COVER_HEIGHT}" fill="url(#scrim)"/>
+  <text x="86" y="106" font-family="${MONO}" font-size="17" fill="${accent}" letter-spacing="4" opacity="0.95">${escapeXml(eyebrow)}</text>
+  <rect x="86" y="126" width="180" height="4" rx="2" fill="${accent}"/>
+  ${titleSvg}
+  <rect x="86" y="452" width="620" height="1.5" fill="url(#rule)" opacity="0.6"/>
+  ${footerLeft}
+  ${footerLeft2}
+</svg>`;
+}

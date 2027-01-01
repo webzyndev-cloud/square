@@ -16,7 +16,7 @@ education only.
 | The 100 articles (bundled manuscript, batches of 10) | `src/content/batch-01.ts` … `batch-10.ts` |
 | Source pool — only pages that were actually opened and checked | `src/content/sources.ts` |
 | Database schema (articles, covers, cover provenance, post log, cron runs) | `src/db/schema.ts` |
-| Cover generator (SVG → PNG at 1500×600) | `src/lib/cover-svg.ts`, `src/lib/cover.ts` |
+| Cover generator (artwork + overlay → PNG at 1500×600) | `src/lib/cover-image.ts`, `src/lib/cover-svg.ts`, `src/lib/cover.ts` |
 | Binance Square client (official `square-post` skill endpoints) | `src/lib/square.ts` |
 | Slot logic, queue, dedupe, needs-check handling | `src/lib/posting.ts`, `src/lib/schedule.ts` |
 | Dashboard (list, search, preview, edit, approve, pause) | `src/app/admin/**` |
@@ -33,9 +33,11 @@ education only.
 * Every source carries a `checked: true` flag and a note saying what was verified in it. Articles
   with an unchecked source **cannot be approved**.
 * No article can be approved without a cover and at least one checked source.
-* Factual pieces: the cover is an SVG diagram redrawn from figures the article cites. Reflective
-  pieces: the cover is an original illustration (a poetic metaphor tied to the title). Every cover
-  is labelled in its own footer as an illustration/diagram, never as a photograph or evidence.
+* Every cover is a 1500×600 (5:2) editorial illustration: generated artwork in
+  `src/assets/covers/<slug>.png`, composited with a crisp title/provenance overlay. If artwork for
+  a slug is missing, the original SVG motif/diagram is used as a fallback. Every cover footer
+  states that the image is an illustration, never a photograph or evidence. Cited figures stay in
+  the article body.
 * No unlicensed logos, no faces of real people, no AI-generated art presented as a photo.
 * No person or project is called a scam. The scams pieces describe mechanisms named in official
   glossaries and cite the definitions.
@@ -110,19 +112,22 @@ resolver tolerates a late run by up to two hours.
 ## Cover pipeline
 
 ```
-article row ──▶ buildCoverSvg() ──▶ SVG string ──▶ sharp ──▶ PNG 1500×600 ──▶ cover_images (bytea-ish text, base64)
-                     │
-                     └─ stored alongside the PNG, so every cover is reproducible and auditable
+article row ──▶ src/assets/covers/<slug>.png ──▶ sharp composite + overlay SVG ──▶ PNG 1500×600
+                     │                                                              │
+                     └─ missing? fall back to buildCoverSvg() ──────────────────────┘
+                     └── stored in cover_images (descriptor + base64 PNG + provenance)
 ```
 
+* Artwork files are original editorial illustrations (one PNG per slug). The overlay keeps the
+  title, category eyebrow, hashtags and an honest provenance line on a left-side scrim.
 * Fonts: DejaVu Serif / Sans / Mono are rendered by fontconfig on the server, so serverless images
   need those fonts available. If a runtime lacks them, sharp falls back to the platform sans-serif.
 * Text widths are measured with calibrated per-family multipliers (measured against real DejaVu
   renders) so long titles are wrapped and scaled to fit rather than overflowing.
-* "Regenerate cover" in the dashboard bumps `coverVariant`, which changes composition/rotation or
-  the diagram's internal arrangement.
-* Factual diagrams support `timeline`, `bars`, `steps`, `layers`, `quadrant` and `radial`, fed from
-  the article's own `coverData` (the figures the body cites).
+* "Regenerate cover" in the dashboard re-reads the artwork (or, if none, bumps `coverVariant` on
+  the SVG fallback).
+* The SVG fallback still supports `timeline`, `bars`, `steps`, `layers`, `quadrant` and `radial`
+  for factual pieces whose artwork has not been generated yet.
 
 ---
 
@@ -250,9 +255,8 @@ npm run build
 
 ## Known limitations
 
-* Covers are original vector artwork and diagrams, not photographs. There is no licensed photo
-  library wired in; the footer of every cover states the provenance so nothing is mistaken for
-  evidence.
+* Covers are original editorial illustrations (generated artwork plus a typeset overlay), not
+  photographs. The footer of every cover states the provenance so nothing is mistaken for evidence.
 * Fonts must exist in the runtime image for exact typography; the layout will still fit without
   DejaVu but will look different.
 * The Hobby cron limit means slots fire within the scheduled hour, not at the minute.

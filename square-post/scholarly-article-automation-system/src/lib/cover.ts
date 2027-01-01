@@ -3,6 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, coverImages, type ArticleRow, type CoverImageRow } from "@/db/schema";
 import { buildCoverSvg, type CoverSpec } from "./cover-svg";
+import { generatedCoverDescriptor, loadGeneratedCover } from "./cover-image";
 import { COVER_HEIGHT, COVER_WIDTH } from "./presentation";
 
 export function coverProvenance(article: {
@@ -70,9 +71,13 @@ export async function generateCover(
     working = updated ?? article;
   }
 
-  const svg = buildCoverSvg(articleToCoverSpec(working));
-  const png = await renderCoverPng(svg);
-  const provenance = coverProvenance(working);
+  const spec = articleToCoverSpec(working);
+  const generated = await loadGeneratedCover(spec);
+  const svg = generated ? generated.descriptor : buildCoverSvg(spec);
+  const png = generated ? generated.png : await renderCoverPng(svg);
+  const provenance = generated
+    ? { source: generated.source, licence: generated.licence }
+    : coverProvenance(working);
   const version = (previous[0]?.version ?? 0) + 1;
 
   await db.delete(coverImages).where(eq(coverImages.articleId, working.id));
@@ -105,11 +110,9 @@ export async function getCover(articleId: number): Promise<CoverImageRow | null>
 
 export async function ensureCover(article: ArticleRow): Promise<CoverImageRow> {
   const existing = await getCover(article.id);
-  if (existing) {
-    const current = buildCoverSvg(articleToCoverSpec(article));
-    if (existing.svg === current) return existing;
-    return generateCover(article, { bumpVariant: false });
-  }
+  const spec = articleToCoverSpec(article);
+  const current = (await generatedCoverDescriptor(spec)) ?? buildCoverSvg(spec);
+  if (existing && existing.svg === current) return existing;
   return generateCover(article, { bumpVariant: false });
 }
 
