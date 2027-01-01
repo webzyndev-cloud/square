@@ -1,10 +1,12 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
+import { ensureDatabaseReady } from "@/lib/bootstrap";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
+    await ensureDatabaseReady();
     await db.execute(sql`select 1`);
     const rows = await db.execute<{ n: number }>(
       sql`select (select count(*)::int from articles) as articles, (select count(*)::int from cover_images) as covers`,
@@ -18,7 +20,10 @@ export async function GET() {
       squareKeyConfigured: Boolean(process.env.SQUARE_API),
       adminConfigured: Boolean(process.env.ADMIN_PASSWORD),
     });
-  } catch {
-    return Response.json({ ok: false }, { status: 500 });
+  } catch (error) {
+    return Response.json(
+      { ok: false, error: error instanceof Error ? error.message : String(error) },
+      { status: 500 },
+    );
   }
 }
